@@ -267,15 +267,28 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
 
 <script>
 (function(){
+  let TXT, GRID, SURFACE_BG;
+
   function applyThemeDefaults() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const grid = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-    const txt = isDark ? '#E8E6DF' : '#2C2C2A';
-    Chart.defaults.color = txt;
-    Chart.defaults.borderColor = grid;
+    GRID = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+    TXT = isDark ? '#E8E6DF' : '#2C2C2A';
+    SURFACE_BG = isDark ? '#252523' : '#FFFFFF';
+    Chart.defaults.color = TXT;
+    Chart.defaults.borderColor = GRID;
     Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     Chart.defaults.font.size = 13;
-    return { isDark, grid, txt };
+    return { isDark, grid: GRID, txt: TXT };
+  }
+
+  function applyAxisColors(chart) {
+    if (!chart || !chart.options || !chart.options.scales) return;
+    Object.values(chart.options.scales).forEach(scale => {
+      if (!scale.ticks) scale.ticks = {};
+      scale.ticks.color = TXT;
+      if (scale.grid && scale.grid.display !== false) scale.grid.color = GRID;
+    });
+    chart.update();
   }
 
   const BLUE = '#378ADD', TEAL = '#1D9E75', AMBER = '#EF9F27', PURPLE = '#7F77DD', RED = '#C00000';
@@ -368,8 +381,8 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
     options: { responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { bodyFont: { size: 13 }, callbacks: { label: (c) => c.parsed.y.toLocaleString('it-IT') + ' certificazioni' } } },
       scales: {
-        x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 45, font: { size: 11 } }, grid: { display: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 12 }, callback: (v) => Math.round(v).toLocaleString('it-IT') } }
+        x: { ticks: { color: TXT, autoSkip: false, maxRotation: 45, minRotation: 45, font: { size: 11 } }, grid: { display: false } },
+        y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TXT, font: { size: 12 }, callback: (v) => Math.round(v).toLocaleString('it-IT') } }
       }
     }
   });
@@ -387,7 +400,7 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
     },
     options: { responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { bodyFont: { size: 13 }, callbacks: { label: (c) => c.dataset.label + ': ' + c.parsed.y.toFixed(2).replace('.', ',') + '%' } } },
-      scales: { x: { grid: { display: false }, ticks: { font: { size: 12 } } }, y: { beginAtZero: true, max: 70, ticks: { font: { size: 12 }, callback: (v) => v + '%' } } }
+      scales: { x: { grid: { display: false }, ticks: { color: TXT, font: { size: 12 } } }, y: { beginAtZero: true, max: 70, grid: { color: GRID }, ticks: { color: TXT, font: { size: 12 }, callback: (v) => v + '%' } } }
     }
   });
 
@@ -400,8 +413,8 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
       options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false }, tooltip: { bodyFont: { size: 13 }, callbacks: { label: (c) => c.parsed.x.toLocaleString('it-IT') + ' progetti' } } },
         scales: {
-          x: { beginAtZero: true, ticks: { font: { size: 12 }, callback: (v) => Math.round(v).toLocaleString('it-IT') } },
-          y: { grid: { display: false }, ticks: { font: { size: 12 } } }
+          x: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TXT, font: { size: 12 }, callback: (v) => Math.round(v).toLocaleString('it-IT') } },
+          y: { grid: { display: false }, ticks: { color: TXT, font: { size: 13 } } }
         }
       }
     });
@@ -600,7 +613,8 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
     const next = curr === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     applyThemeDefaults();
-    [donutChart, trendChart, evolChart, atecoChart].forEach(c => c && c.update());
+    [donutChart, trendChart, evolChart, atecoChart].forEach(c => applyAxisColors(c));
+    if (donutChart) { donutChart.data.datasets[0].borderColor = SURFACE_BG; donutChart.update(); }
     renderMap();
     updateScaleBar();
   };
