@@ -355,6 +355,9 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
     selReg.appendChild(o);
   });
 
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
   applyThemeDefaults();
   let trendChart, donutChart, evolChart, atecoChart;
   let highlightedRegion = '';
@@ -619,10 +622,7 @@ window.__ITALY_TOPO__ = {"type":"Topology","arcs":[[[3058,78807],[-5,20],[-83,13
     updateScaleBar();
   };
 
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    applyThemeDefaults();
-  }
+  if (donutChart) { donutChart.data.datasets[0].borderColor = SURFACE_BG; donutChart.update(); }
 
   renderMap();
   updateScaleBar();
